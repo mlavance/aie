@@ -20,3 +20,6 @@ rasterio
 shapely
 pandas
 h5py
+# ndvi_history.py
+odc-stac
+xarray

@@ -1,3 +1,4 @@
+import base64
 import time
 from pathlib import Path
 
@@ -7,6 +8,7 @@ import streamlit as st
 import torch
 from matplotlib.patches import Patch
 
+import ndvi_history
 from georef import GridGeoref
 from ndvi import get_landsat_ndvi_and_temp_matrix
 from sim_class import simModel
@@ -343,6 +345,54 @@ def get_NDVI(lati, longi, dist):
 
 
 # -----------------------------------------------------------------------------
+# Historic NDVI (ndvi_history.py)
+# -----------------------------------------------------------------------------
+@st.cache_data(show_spinner=False)
+def fetch_ndvi_history(lati, longi, dist, months, max_cloud):
+    """Monthly Landsat history + its GIF, cached per location and settings."""
+    history = ndvi_history.get_landsat_ndvi_history(
+        lati, longi, half_side_meters=dist, months=months, max_cloud=max_cloud
+    )
+    return history, ndvi_history.history_gif(history)
+
+
+def show_gif(data, filename, alt):
+    """Inline animated GIF plus a download button (same as combined_apps.py)."""
+    encoded = base64.b64encode(data).decode("ascii")
+    st.markdown(
+        f'<img src="data:image/gif;base64,{encoded}" alt="{alt}" '
+        'style="display:block;width:100%;max-width:720px;height:auto;">',
+        unsafe_allow_html=True,
+    )
+    st.download_button("Download GIF", data, filename, "image/gif", key=filename)
+
+
+def plot_repair(current, predicted, flags, repaired, target_label):
+    """Current scene, prediction, flagged pixels and repaired NDVI side by side."""
+    cmap = plt.get_cmap("YlGn").copy()
+    cmap.set_bad(color="#d3d3d3")
+    fig, axes = plt.subplots(1, 4, figsize=(16, 4.4))
+    panels = [
+        (current, f"current scene ({target_label})"),
+        (predicted, f"predicted from history ({target_label})"),
+        (None, "flagged pixels"),
+        (repaired, "repaired (sent to sim/U-Net)"),
+    ]
+    for ax, (arr, title) in zip(axes, panels):
+        if arr is None:
+            ax.imshow(flags, cmap="Reds", vmin=0, vmax=2, origin="upper",
+                      interpolation="nearest")
+        else:
+            im = ax.imshow(np.ma.masked_invalid(arr), cmap=cmap, vmin=-0.2, vmax=0.8,
+                           origin="upper", interpolation="nearest")
+        ax.set_title(title, fontsize=10)
+        ax.set_xticks([])
+        ax.set_yticks([])
+    fig.colorbar(im, ax=axes.tolist(), fraction=0.015, pad=0.01, label="NDVI")
+    return fig
+
+
+# -----------------------------------------------------------------------------
 # Simulation
 # -----------------------------------------------------------------------------
 def init_matrix(spreadability, variance, wind_x, wind_y, magni_mult):
@@ -666,8 +716,8 @@ if st.session_state.show_all:
                 magni_mult,
             )
 
-tab1, tab2, tab3 = st.tabs(
-    ["Satellite NDVI View", "SIR Simulation View", "Temperature display"]
+tab1, tab2, tab3, tab4 = st.tabs(
+    ["Satellite NDVI View", "SIR Simulation View", "Temperature display", "NDVI History"]
 )
 fig, ax = plt.subplots()
 
@@ -762,3 +812,108 @@ with tab3:
             fig3.colorbar(im, ax=ax3)
 
             st.pyplot(fig3)
+
+with tab4:
+    st.subheader("NDVI History and Current-Month Repair")
+    st.write("""
+    Loads monthly Landsat 8/9 NDVI for the area of the current NDVI grid, then
+    predicts this month's NDVI from that history. Pixels in the newest scene
+    that are flagged as cloud, cloud shadow, snow or missing are replaced with
+    the prediction. The repaired grid uses the same grid and value range as
+    the normal NDVI request, so it can be sent straight to the simulation and
+    the U-Net forecast.
+    """)
+
+    h_lat = st.session_state["lati"]
+    h_lon = st.session_state["long"]
+    h_dist = st.session_state["dist"]
+    st.caption(f"Area: {h_lat:.5f}, {h_lon:.5f}, range {h_dist} m")
+
+    hcol1, hcol2, hcol3 = st.columns(3)
+    with hcol1:
+        hist_months = st.number_input(
+            "Months of history", min_value=6, max_value=36, value=24, step=1,
+            help="24 or more lets the prediction use the same month last year.",
+        )
+    with hcol2:
+        hist_cloud = st.slider(
+            "Max scene cloud cover (%)", 10, 80, 40, 5,
+            help="Clouds are also removed pixel by pixel, so this can be loose.",
+        )
+    with hcol3:
+        replace_outliers = st.checkbox(
+            "Also replace suspicious values", value=False,
+            help="Replaces valid pixels that differ from the prediction by much "
+                 "more than usual. Off by default: a real harvest or outbreak "
+                 "also looks suspicious.",
+        )
+        outlier_z = st.number_input("Suspicion threshold (z)", 1.0, 10.0, 3.0, 0.5)
+
+    if st.button("Load NDVI history"):
+        try:
+            with st.spinner("Loading Landsat history and rendering the animation..."):
+                st.session_state["ndvi_history"] = fetch_ndvi_history(
+                    h_lat, h_lon, h_dist, int(hist_months), float(hist_cloud)
+                )
+            st.session_state["ndvi_history_loc"] = (h_lat, h_lon, h_dist)
+        except ValueError as e:
+            st.error(str(e))
+        except Exception as e:
+            print(f"An error occurred: {e}")
+            st.error(f"Failed to load NDVI history. Error {e}")
+
+    if "ndvi_history" in st.session_state:
+        history, gif_bytes = st.session_state["ndvi_history"]
+        if st.session_state.get("ndvi_history_loc") != (h_lat, h_lon, h_dist):
+            st.warning("This history is for a different area than the current NDVI grid. "
+                       "Click 'Load NDVI history' again.")
+
+        gif_col, info_col = st.columns([0.5, 0.5])
+        with gif_col:
+            show_gif(gif_bytes, "ndvi_history.gif", "Monthly Landsat NDVI")
+        with info_col:
+            st.metric("Source scenes", history.scene_count)
+            st.metric("Months", len(history.times))
+            st.write(f"Newest scene: {np.datetime_as_string(history.current_date, unit='D')}"
+                     f" ({', '.join(history.current_ids)})")
+
+        target = history.target_month
+        try:
+            predicted, spread, method = ndvi_history.predict_ndvi(
+                history.monthly, history.times, target
+            )
+        except ValueError as e:
+            st.error(f"{e} Try more months of history.")
+        else:
+            fixed = ndvi_history.repair_ndvi(
+                history.current, predicted, spread,
+                invalid_mask=history.current_invalid,
+                replace_outliers=replace_outliers, z=outlier_z,
+            )
+            flags = fixed["invalid"].astype(np.uint8) * 2
+            flags[fixed["outliers"] & ~fixed["invalid"]] = 1
+            fig4 = plot_repair(history.current, predicted, flags, fixed["ndvi"], str(target))
+            st.pyplot(fig4)
+            plt.close(fig4)
+
+            m1, m2, m3 = st.columns(3)
+            m1.metric("Invalid pixels (cloud, shadow, missing)",
+                      f"{fixed['invalid'].mean() * 100:.1f}%")
+            m2.metric("Suspicious pixels", f"{fixed['outliers'].mean() * 100:.1f}%")
+            m3.metric("Pixels replaced", f"{fixed['replaced'].mean() * 100:.1f}%")
+            codes, counts = np.unique(method[fixed["replaced"]], return_counts=True)
+            if len(codes):
+                st.caption("Prediction method for replaced pixels: " + ", ".join(
+                    f"{ndvi_history.METHOD_NAMES[int(c)]} {n / counts.sum() * 100:.0f}%"
+                    for c, n in zip(codes, counts)
+                ))
+
+            if st.button("Use repaired NDVI for simulation"):
+                repaired = ndvi_history.to_model_ndvi(fixed["ndvi"])
+                st.session_state["ndvi"] = repaired
+                # New NDVI invalidates any running sim (same as get_NDVI).
+                st.session_state.pop("sim", None)
+                if min(repaired.shape) < 80:
+                    st.warning(f"Grid is {repaired.shape}; the U-Net needs 80x80, so it "
+                               "will be padded. Increase Range for a full input.")
+                st.success(f"Repaired NDVI {repaired.shape} is now the simulation input.")

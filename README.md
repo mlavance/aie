@@ -22,6 +22,7 @@ Landsat imagery ──► NDVI grid ──► spatial SIR simulation ──► d
 | Path | Purpose |
 |---|---|
 | `ndvi.py` | Fetches Landsat Collection 2 Level-2 data from Microsoft Planetary Computer and computes NDVI (and optionally surface temperature). |
+| `ndvi_history.py` | Monthly Landsat NDVI history, a prediction of the current month from that history, repair of cloudy/missing pixels in the newest scene, and an NDVI history GIF. Output matches `ndvi.py`'s grid and value range. |
 | `sim_class.py` | `simModel`: the spatial SIR simulator, report generation, and save/load (`.npz`, `.h5`). |
 | `model.py` | Model definitions: `OutbreakSTGNN`, `OutbreakUNet`, `ConvLSTMUNet`. (only `UNet` is used) |
 | `train.py` | Episode generation, loss functions, training loop, checkpoint save/load. |
@@ -56,7 +57,8 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu
 
 # Everything else
 pip install numpy scipy matplotlib pandas h5py scikit-image shapely rasterio \
-            rioxarray planetary_computer pystac_client streamlit importnb
+            rioxarray planetary_computer pystac_client streamlit importnb \
+            odc-stac xarray
 ```
 
 For GPU training, install the CUDA build of PyTorch from [pytorch.org](https://pytorch.org/get-started/locally/) instead.
@@ -77,6 +79,24 @@ print(ndvi.shape)
 This searches the five most recent Landsat scenes with under 10% cloud cover, picks the newest, and returns NDVI clipped to `[0, 1]`. It needs internet access and raises `ValueError` if no scene matches.
 
 `get_landsat_ndvi_and_temp_matrix(...)` does the same and also returns surface temperature in °C.
+
+### 1b. Historic NDVI and repairing the current scene
+
+`ndvi_history.py` loads monthly Landsat 8/9 NDVI (clouds removed per pixel with the `qa_pixel` band), predicts the month of the newest scene from the months before it, and replaces cloudy, shadowed or missing pixels in that scene with the prediction.
+
+```python
+from ndvi_history import get_repaired_landsat_ndvi, history_gif
+
+res = get_repaired_landsat_ndvi(37.498056, -120.812583, half_side_meters=1500, months=24)
+ndvi = res["ndvi"]              # same grid, dtype and [0, 1] range as get_landsat_ndvi_matrix
+res["replaced"].mean()          # fraction of pixels filled from the prediction
+
+gif_bytes = history_gif(res["history"])   # one frame per month
+```
+
+The grid is built with the same `clip_box` call as `ndvi.py`, and NDVI uses the same raw-value formula, so pixels that are not replaced are identical to `get_landsat_ndvi_matrix` on the same scene. The prediction uses, per pixel and in order: the same month last year plus the recent year-over-year change, a recent linear trend, the same month last year, the last valid month, then the image median. Pass `replace_outliers=True` to also replace valid pixels that differ sharply from the prediction (off by default, since real harvests or outbreaks look the same). `create_gif(lon, lat, buffer_km)` keeps the signature of the original `ndvi_gif.py`.
+
+In the web app, the **NDVI History** tab shows the GIF and the repair, and **Use repaired NDVI for simulation** sends the repaired grid to the simulation and U-Net forecast.
 
 ### 2. Run a simulation
 
@@ -174,6 +194,3 @@ All models return a list of `T` tensors of raw logits (apply a sigmoid for proba
 - `save_model` and `load_model` record `n_layers`, but `load_model` does not pass it back to `OutbreakSTGNN`, so loaded models use that class's default (2 layers).
 - `requirements.txt` needs cleanup (see Installation).
 
-## License
-
-No license file is currently included. Add one (for example MIT) if you want others to be able to reuse the code.
