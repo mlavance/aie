@@ -1,0 +1,584 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the AIE crop SIR simulation package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: AIE crop SIR simulation\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-06 14:35-0800\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: webtest.py:47
+msgid "none"
+msgstr ""
+
+#: webtest.py:48
+msgid "seasonal + recent change"
+msgstr ""
+
+#: webtest.py:49
+msgid "recent trend"
+msgstr ""
+
+#: webtest.py:50
+msgid "same month last year"
+msgstr ""
+
+#: webtest.py:51
+msgid "last valid month"
+msgstr ""
+
+#: webtest.py:52
+msgid "image median"
+msgstr ""
+
+#: webtest.py:74
+msgid "What is this?"
+msgstr ""
+
+#: webtest.py:82
+msgid ""
+"This page lets you watch a crop disease spread across a real agricultural "
+"field and see an AI model try to predict where it will go next."
+msgstr ""
+
+#: webtest.py:87
+msgid "What's real and what's simulated"
+msgstr ""
+
+#: webtest.py:89
+msgid ""
+"The vegetation map comes from real satellite imagery at the location you "
+"choose."
+msgstr ""
+
+#: webtest.py:91
+msgid ""
+"The disease outbreak is simulated. You control how fast it spreads, how wind "
+"carries it, and detection rates."
+msgstr ""
+
+#: webtest.py:93
+msgid ""
+"The AI forecast is a neural network trained on hundreds of simulated "
+"outbreaks. It only sees the detection reports, not the true infection, and "
+"predicts where the outbreak will be in the next 1 to 4 days."
+msgstr ""
+
+#: webtest.py:100
+#, python-brace-format
+msgid "[Check out this video]({url}) for a step-by-step walkthrough."
+msgstr ""
+
+#: webtest.py:104
+msgid "This is a research demo, not a real outbreak warning system."
+msgstr ""
+
+#: webtest.py:106
+msgid "All disease spread shown on this page is simulated."
+msgstr ""
+
+#: webtest.py:108
+msgid "NDVI images will be cropped to 80x80 grids for model inputs"
+msgstr ""
+
+#: webtest.py:110
+msgid "I understand that this website is a demo"
+msgstr ""
+
+#: webtest.py:112
+msgid "Close"
+msgstr ""
+
+#: webtest.py:133
+#, python-brace-format
+msgid ""
+"Model for horizon {horizon} not found at {path}. Add the .pth file to the "
+"models/ folder."
+msgstr ""
+
+#: webtest.py:143
+#, python-brace-format
+msgid "No simulation yet. Click '{button}' and run some timesteps first."
+msgstr ""
+
+#: webtest.py:144 webtest.py:786
+msgid "Initialize Spreading Capabilities"
+msgstr ""
+
+#: webtest.py:151
+#, python-brace-format
+msgid ""
+"Need at least {needed} simulated days to build the model input; have {have}. "
+"Run the simulation longer."
+msgstr ""
+
+#: webtest.py:193
+#, python-brace-format
+msgid "window input (day {day})"
+msgstr ""
+
+#: webtest.py:201
+msgid "current infected (sim)"
+msgstr ""
+
+#: webtest.py:210
+#, python-brace-format
+msgid "pred +{day}  (m={mean})"
+msgstr ""
+
+#: webtest.py:223
+msgid "reported cells"
+msgstr ""
+
+#: webtest.py:229
+msgid "infected truth"
+msgstr ""
+
+#: webtest.py:238
+#, python-brace-format
+msgid "mask +{day}  ({pct}%)"
+msgstr ""
+
+#: webtest.py:247
+#, python-brace-format
+msgid "UNet forecast (horizon k={k}, window={window}, threshold={threshold})"
+msgstr ""
+
+#: webtest.py:255
+msgid "Predicted infection coverage by horizon"
+msgstr ""
+
+#: webtest.py:260
+#, python-brace-format
+msgid "+{day} day"
+msgstr ""
+
+#: webtest.py:262
+#, python-brace-format
+msgid "mean prob = {prob}"
+msgstr ""
+
+#: webtest.py:275
+msgid "No simulation yet. Initialize and run some timesteps first."
+msgstr ""
+
+#: webtest.py:281
+#, python-brace-format
+msgid "Need at least {needed} simulated days; have {have}."
+msgstr ""
+
+#: webtest.py:293
+msgid "No models available."
+msgstr ""
+
+#: webtest.py:326
+msgid "No models loaded."
+msgstr ""
+
+#: webtest.py:333
+msgid "sim truth"
+msgstr ""
+
+#: webtest.py:341
+msgid "reported"
+msgstr ""
+
+#: webtest.py:350
+#, python-brace-format
+msgid "k={horizon} pred  ({pct}%)"
+msgstr ""
+
+#: webtest.py:356
+msgid "Forecast comparison across horizons"
+msgstr ""
+
+#: webtest.py:368
+msgid "Attempting to get data from API..."
+msgstr ""
+
+#: webtest.py:377
+msgid "Got Ndvi"
+msgstr ""
+
+#: webtest.py:383
+msgid "Data Acquired"
+msgstr ""
+
+#: webtest.py:387
+#, python-brace-format
+msgid "Failed to fetch data. Error {error}"
+msgstr ""
+
+#: webtest.py:411
+msgid "Download GIF"
+msgstr ""
+
+#: webtest.py:420
+#, python-brace-format
+msgid "current scene ({month})"
+msgstr ""
+
+#: webtest.py:421
+#, python-brace-format
+msgid "predicted from history ({month})"
+msgstr ""
+
+#: webtest.py:422
+msgid "flagged pixels"
+msgstr ""
+
+#: webtest.py:423
+msgid "repaired (sent to sim/U-Net)"
+msgstr ""
+
+#: webtest.py:450
+msgid "Calculating Kernel"
+msgstr ""
+
+#: webtest.py:482 webtest.py:508
+msgid "Finished"
+msgstr ""
+
+#: webtest.py:495
+msgid "Starting"
+msgstr ""
+
+#: webtest.py:503
+#, python-brace-format
+msgid "Reached the preallocated simulation length ({days} days): {error}"
+msgstr ""
+
+#: webtest.py:516
+msgid "Current simulation"
+msgstr ""
+
+#: webtest.py:520
+msgid "Susceptible (S)"
+msgstr ""
+
+#: webtest.py:521
+msgid "Infectious (I)"
+msgstr ""
+
+#: webtest.py:522
+msgid "Recovered (R)"
+msgstr ""
+
+#: webtest.py:540
+msgid "NDVI Based Crop SIR Simulation"
+msgstr ""
+
+#: webtest.py:542
+msgid "About this app"
+msgstr ""
+
+#: webtest.py:544
+#, python-brace-format
+msgid ""
+"NDVI is Normalized Difference Vegetation Index. NDVI is a measurement "
+"comparing the difference between near infrared and red light divided by "
+"their sum. This is a helpful approximation for how dense an area's "
+"vegetation is, since healthy plants absorb most visible red light and "
+"reflect a large amount of near-infrared light. See more about NDVI [here]"
+"({url})."
+msgstr ""
+
+#: webtest.py:614
+msgid "Declare Variables"
+msgstr ""
+
+#: webtest.py:615
+msgid "About the Variables"
+msgstr ""
+
+#: webtest.py:617
+msgid ""
+"Range is the size of the ndvi to request from the planetary computer api, "
+"please note, the current minimum to be used with the U-Net is 80x80 with all "
+"NDVI grid calculations being cropped to that size."
+msgstr ""
+
+#: webtest.py:621
+msgid ""
+"Approximately 15 square meters is one grid value. If you do not wish to see "
+"the predictions, there is no restriction on size."
+msgstr ""
+
+#: webtest.py:623
+msgid ""
+"Maximum Spread Range is the maximum distance one infected plant can "
+"potentially infect another."
+msgstr ""
+
+#: webtest.py:625
+msgid ""
+"Spread Concentration how likely the disease is to spread to its maximum "
+"range, issues occur when the value provided is higher than the spread range "
+"and values between 0 and 1."
+msgstr ""
+
+#: webtest.py:628
+msgid ""
+"Rate of transmissions is an additional scalar to adjust how likely a plant "
+"is to get infected, value must be between 0 and 1."
+msgstr ""
+
+#: webtest.py:640
+msgid "Latitude"
+msgstr ""
+
+#: webtest.py:644
+msgid "Longitude"
+msgstr ""
+
+#: webtest.py:648
+msgid "Range"
+msgstr ""
+
+#: webtest.py:655
+msgid "Maximum Spread Range"
+msgstr ""
+
+#: webtest.py:660
+msgid "Spread Concentration"
+msgstr ""
+
+#: webtest.py:665
+msgid "Rate of Transmission"
+msgstr ""
+
+#: webtest.py:676
+msgid "Wind Horizontal Component"
+msgstr ""
+
+#: webtest.py:685
+msgid "Wind Vertical Component"
+msgstr ""
+
+#: webtest.py:694
+msgid "Magnitude (useless without wind vector)"
+msgstr ""
+
+#: webtest.py:721
+msgid "Unit Circle"
+msgstr ""
+
+#: webtest.py:758
+msgid "Resultant Unit Vector"
+msgstr ""
+
+#: webtest.py:764
+msgid "Normalized X"
+msgstr ""
+
+#: webtest.py:765
+msgid "Normalized Y"
+msgstr ""
+
+#: webtest.py:768
+msgid "Toggle Vector Graph"
+msgstr ""
+
+#: webtest.py:780
+#, python-brace-format
+msgid "Get NDVI data at {lat}, {lon}"
+msgstr ""
+
+#: webtest.py:797
+msgid "Satellite NDVI View"
+msgstr ""
+
+#: webtest.py:798
+msgid "SIR Simulation View"
+msgstr ""
+
+#: webtest.py:799
+msgid "Temperature display"
+msgstr ""
+
+#: webtest.py:800
+msgid "NDVI History"
+msgstr ""
+
+#: webtest.py:806
+msgid "NDVI Display"
+msgstr ""
+
+#: webtest.py:807
+msgid "Show/Hide Variable Declaration"
+msgstr ""
+
+#: webtest.py:818
+msgid "SIR Simulation"
+msgstr ""
+
+#: webtest.py:823
+msgid "Number of time steps to calculate"
+msgstr ""
+
+#: webtest.py:826
+msgid "threshold"
+msgstr ""
+
+#: webtest.py:829
+#, python-brace-format
+msgid "Simulate {n} Timesteps"
+msgstr ""
+
+#: webtest.py:859
+msgid "UNet forecast"
+msgstr ""
+
+#: webtest.py:864
+msgid "prediction threshold"
+msgstr ""
+
+#: webtest.py:868
+msgid "model horizon (k)"
+msgstr ""
+
+#: webtest.py:874
+msgid "Show single forecast"
+msgstr ""
+
+#: webtest.py:875
+msgid "Compare all horizons"
+msgstr ""
+
+#: webtest.py:890
+msgid "Temperature Display"
+msgstr ""
+
+#: webtest.py:905
+msgid "NDVI History and Current-Month Repair"
+msgstr ""
+
+#: webtest.py:907
+msgid ""
+"Loads monthly Landsat 8/9 NDVI for the area of the current NDVI grid, then "
+"predicts this month's NDVI from that history. Pixels in the newest scene "
+"that are flagged as cloud, cloud shadow, snow or missing are replaced with "
+"the prediction. The repaired grid uses the same grid and value range as the "
+"normal NDVI request, so it can be sent straight to the simulation and the U-"
+"Net forecast."
+msgstr ""
+
+#: webtest.py:918
+#, python-brace-format
+msgid "Area: {lat}, {lon}, range {dist} m"
+msgstr ""
+
+#: webtest.py:925
+msgid "Months of history"
+msgstr ""
+
+#: webtest.py:926
+msgid "24 or more lets the prediction use the same month last year."
+msgstr ""
+
+#: webtest.py:931
+msgid "Max scene cloud cover (%)"
+msgstr ""
+
+#: webtest.py:932
+msgid "Clouds are also removed pixel by pixel, so this can be loose."
+msgstr ""
+
+#: webtest.py:937
+msgid "Also replace suspicious values"
+msgstr ""
+
+#: webtest.py:938
+msgid ""
+"Replaces valid pixels that differ from the prediction by much more than "
+"usual. Off by default: a real harvest or outbreak also looks suspicious."
+msgstr ""
+
+#: webtest.py:944
+msgid "Suspicion threshold (z)"
+msgstr ""
+
+#: webtest.py:947 webtest.py:965
+msgid "Load NDVI history"
+msgstr ""
+
+#: webtest.py:949
+msgid "Loading Landsat history and rendering the animation..."
+msgstr ""
+
+#: webtest.py:958
+#, python-brace-format
+msgid "Failed to load NDVI history. Error {error}"
+msgstr ""
+
+#: webtest.py:964
+#, python-brace-format
+msgid ""
+"This history is for a different area than the current NDVI grid. Click "
+"'{button}' again."
+msgstr ""
+
+#: webtest.py:970
+msgid "Monthly Landsat NDVI"
+msgstr ""
+
+#: webtest.py:972
+msgid "Source scenes"
+msgstr ""
+
+#: webtest.py:973
+msgid "Months"
+msgstr ""
+
+#: webtest.py:974
+#, python-brace-format
+msgid "Newest scene: {date} ({ids})"
+msgstr ""
+
+#: webtest.py:985
+#, python-brace-format
+msgid "{error} Try more months of history."
+msgstr ""
+
+#: webtest.py:999
+msgid "Invalid pixels (cloud, shadow, missing)"
+msgstr ""
+
+#: webtest.py:1001
+msgid "Suspicious pixels"
+msgstr ""
+
+#: webtest.py:1002
+msgid "Pixels replaced"
+msgstr ""
+
+#: webtest.py:1005
+#, python-brace-format
+msgid "Prediction method for replaced pixels: {methods}"
+msgstr ""
+
+#: webtest.py:1013
+msgid "Use repaired NDVI for simulation"
+msgstr ""
+
+#: webtest.py:1020
+#, python-brace-format
+msgid ""
+"Grid is {shape}; the U-Net needs 80x80, so it will be padded. Increase Range "
+"for a full input."
+msgstr ""
+
+#: webtest.py:1026
+#, python-brace-format
+msgid "Repaired NDVI {shape} is now the simulation input."
+msgstr ""
